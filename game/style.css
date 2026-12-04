@@ -1,4 +1,6 @@
-/* Word Jenga — look and layout. Big tiles, high contrast, readable at 768px wide. */
+/* Word Jenga — look and layout. Big tiles, high contrast, readable at 768px wide.
+   The play panel fills its frame: tower progress on top, the pulled words stacked
+   as Jenga blocks above the current word, then the verdict line and the controls. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: "Trebuchet MS", Verdana, sans-serif;
@@ -6,41 +8,52 @@ body {
   color: #fff7e6;
   min-height: 100vh;
 }
-#app { max-width: 1180px; margin: 0 auto; padding: 18px 22px 26px; }
+#app { max-width: 1180px; margin: 0 auto; padding: 14px 22px 14px; }
 
 .topbar {
   display: flex; justify-content: space-between; align-items: center;
   background: #ff9f1c; color: #1d2b53;
-  border-radius: 14px; padding: 12px 20px;
+  border-radius: 14px; padding: 10px 20px;
   border-bottom: 6px solid #c96f00;
 }
-.brand h1 { font-size: 44px; letter-spacing: 2px; line-height: 1; }
-.tagline { font-size: 17px; font-weight: bold; margin-top: 4px; }
-.stats { display: flex; gap: 14px; }
+.brand h1 { font-size: 40px; letter-spacing: 2px; line-height: 1; }
+.tagline { font-size: 17px; font-weight: bold; margin-top: 2px; }
+.stats { display: flex; gap: 12px; }
 .stat {
   background: #fff7e6; border-radius: 10px; padding: 8px 14px;
-  text-align: center; min-width: 96px;
+  text-align: center; min-width: 92px;
 }
 .stat .label { display: block; font-size: 12px; letter-spacing: 2px; color: #7a5a00; }
 .stat .value { display: block; font-size: 28px; font-weight: bold; color: #1d2b53; }
 .hearts { color: #e63946 !important; letter-spacing: 2px; }
+.streak-stat { background: #ffe8b3; }
+.streak-stat .value { color: #c96f00; }
 
-.board { display: flex; gap: 20px; margin-top: 18px; align-items: stretch; }
+.board { display: flex; gap: 20px; margin-top: 12px; align-items: stretch; }
 .play {
-  flex: 1 1 640px; background: #2a3f6e; border-radius: 14px; padding: 18px 20px;
+  flex: 1 1 640px; background: #2a3f6e; border-radius: 14px; padding: 14px 20px;
   border: 3px solid #4a639e;
 }
-.play h2 { font-size: 26px; margin-bottom: 10px; color: #ffd166; }
-.stack { list-style: none; margin-bottom: 14px; min-height: 30px; }
-.stack li {
-  display: inline-block; background: #3d5a80; color: #bcd3ff;
-  font-size: 19px; font-weight: bold; letter-spacing: 4px;
-  border-radius: 8px; padding: 4px 12px; margin: 0 8px 6px 0;
+.play h2 { font-size: 26px; margin-bottom: 8px; color: #ffd166; }
+.progress { display: flex; gap: 6px; margin-bottom: 10px; }
+.tower-block {
+  flex: 1; text-align: center; font-size: 15px; font-weight: bold;
+  background: #16213e; color: #7d94c4; border-radius: 6px; padding: 5px 0;
+  border-bottom: 3px solid #0e1730;
 }
-.stack li.done { background: #2ec4b6; color: #083b36; }
+.tower-block.current { background: #ff9f1c; color: #1d2b53; border-bottom-color: #c96f00; }
+.tower-block.cleared { background: #2ec4b6; color: #083b36; border-bottom-color: #1d8a80; }
+.stack { list-style: none; margin-bottom: 10px; min-height: 30px; }
+.stack li {
+  display: block; background: #3d5a80; color: #bcd3ff;
+  font-size: 20px; font-weight: bold; letter-spacing: 6px;
+  border-radius: 8px; padding: 5px 14px; margin-bottom: 5px;
+  border-left: 8px solid #2a3f6e;
+}
+.stack li:first-child { background: #2ec4b6; color: #083b36; border-left-color: #1d8a80; }
 .word-row { display: flex; gap: 10px; margin: 6px 0 14px; flex-wrap: wrap; }
 .tile {
-  width: 72px; height: 78px; font-size: 44px; font-weight: bold;
+  width: 78px; height: 80px; font-size: 46px; font-weight: bold;
   background: #fff7e6; color: #1d2b53; border: none; border-radius: 12px;
   border-bottom: 7px solid #d9c48a; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -51,41 +64,49 @@ body {
   position: absolute; top: 3px; left: 7px;
   font-size: 12px; color: #7a5a00; font-weight: bold;
 }
-.tile.pulled { animation: wobble 0.4s ease; }
+.tile.pulled { animation: wobble 0.4s ease; background: #ff8fa3; border-bottom-color: #b3122f; }
 @keyframes wobble {
   0%, 100% { transform: rotate(0deg); }
   25% { transform: rotate(-4deg); }
   75% { transform: rotate(4deg); }
 }
 .message {
-  font-size: 20px; font-weight: bold; min-height: 56px;
+  font-size: 20px; font-weight: bold; min-height: 52px;
   background: #16213e; border-radius: 10px; padding: 10px 14px;
 }
 .message.good { color: #7bf1a8; }
 .message.bad { color: #ff8fa3; }
-.actions { display: flex; gap: 12px; margin-top: 14px; }
+.actions { display: flex; gap: 12px; margin-top: 10px; }
 button {
   font-family: inherit; font-size: 18px; font-weight: bold;
   background: #ff9f1c; color: #1d2b53; border: none; border-radius: 10px;
   padding: 10px 20px; cursor: pointer; border-bottom: 4px solid #c96f00;
 }
 button:hover { background: #ffd166; }
-.keys { margin-top: 12px; font-size: 14px; color: #bcd3ff; }
+.keys { margin-top: 8px; font-size: 14px; color: #bcd3ff; }
+.streak-note {
+  margin-top: 8px; font-size: 15px; line-height: 1.45; color: #ffe8b3;
+  background: #16213e; border-radius: 10px; padding: 8px 12px;
+}
 
 .howto {
   flex: 0 0 330px; background: #fff7e6; color: #1d2b53;
-  border-radius: 14px; padding: 18px 20px;
+  border-radius: 14px; padding: 14px 18px;
 }
-.howto h2 { font-size: 24px; letter-spacing: 1px; margin-bottom: 10px; color: #c96f00; }
-.howto ol { margin-left: 20px; font-size: 16px; line-height: 1.45; }
-.howto li { margin-bottom: 7px; }
+.howto h2 { font-size: 24px; letter-spacing: 1px; margin-bottom: 8px; color: #c96f00; }
+.howto ol { margin-left: 20px; font-size: 15px; line-height: 1.35; }
+.howto li { margin-bottom: 5px; }
 .example {
-  background: #ffe8b3; border-radius: 10px; padding: 10px 12px; margin-top: 12px;
+  background: #ffe8b3; border-radius: 10px; padding: 8px 10px; margin-top: 8px;
 }
 .ex-title { font-size: 13px; letter-spacing: 2px; font-weight: bold; color: #7a5a00; }
 .ex-chain { font-size: 19px; font-weight: bold; margin: 4px 0; }
 .ex-note { font-size: 14px; }
-.twist { margin-top: 12px; font-size: 16px; line-height: 1.4; }
+.twist { margin-top: 8px; font-size: 16px; line-height: 1.4; }
+.judge-note {
+  margin-top: 8px; font-size: 14px; line-height: 1.4; font-style: italic;
+  color: #7a5a00; border-top: 2px dashed #d9c48a; padding-top: 8px;
+}
 
 .overlay {
   position: fixed; inset: 0; background: rgba(10, 15, 35, 0.82);
@@ -99,5 +120,6 @@ button:hover { background: #ffd166; }
 }
 .panel h2 { font-size: 40px; letter-spacing: 2px; }
 .over-text { font-size: 20px; margin: 12px 0; line-height: 1.45; }
-.over-score { font-size: 26px; margin-bottom: 18px; }
+.over-score { font-size: 26px; margin-bottom: 8px; }
+.over-streak { font-size: 18px; margin-bottom: 18px; color: #7a5a00; font-weight: bold; }
 .panel button { font-size: 22px; padding: 12px 30px; }

@@ -60,14 +60,21 @@ const WORDS = new Set([
   'CRATES','RATES','COASTER','CASTER','CATER','CATE','PLASTER','PASTER','STABLE'
 ]);
 
-/* The six towers. Each start word has at least one chain down to a 3-letter word
+/* The ten towers. Each start word has at least one chain down to a 3-letter word
    using single-letter removals that stay inside WORDS, e.g. COASTER -> CASTER ->
-   CATER -> CATE -> CAT. The hint chain is the one the Hint button reveals. */
+   CATER -> CATE -> CAT. The hint chain is the one the Hint button reveals.
+   Every chain was checked by script against WORDS before the build; a few towers
+   have a second valid first pull (PLANET also gives PLANT, STABLE also gives
+   STALE), so choosing WHICH letter to pull is a real decision, not a formality. */
 const TOWERS = [
   { start: 'PLANET',  hint: ['PLANE', 'PLAN', 'PAN'] },
+  { start: 'START',   hint: ['STAR', 'TAR'] },
   { start: 'STABLE',  hint: ['TABLE', 'TALE', 'ALE'] },
+  { start: 'STONE',   hint: ['TONE', 'ONE'] },
   { start: 'CRATES',  hint: ['RATES', 'RATE', 'RAT'] },
+  { start: 'CHAIR',   hint: ['HAIR', 'AIR'] },
   { start: 'COASTER', hint: ['CASTER', 'CATER', 'CATE', 'CAT'] },
+  { start: 'BRIDGE',  hint: ['RIDGE', 'RIDE', 'RID'] },
   { start: 'PLASTER', hint: ['PASTER', 'PASTE', 'PAST', 'PAT'] },
   { start: 'STREAM',  hint: ['STEAM', 'TEAM', 'TEA'] }
 ];

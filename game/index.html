@@ -15,14 +15,16 @@
     </div>
     <div class="stats">
       <div class="stat"><span class="label">SCORE</span><span id="score" class="value">0</span></div>
+      <div class="stat streak-stat"><span class="label">STREAK</span><span id="streak" class="value">&times;1</span></div>
       <div class="stat"><span class="label">LIVES</span><span id="lives" class="value hearts">&#10084;&#10084;&#10084;</span></div>
-      <div class="stat"><span class="label">TOWER</span><span id="towerNum" class="value">1 / 6</span></div>
+      <div class="stat"><span class="label">TOWER</span><span id="towerNum" class="value">1 / 10</span></div>
     </div>
   </header>
 
   <section class="board">
     <div class="play">
       <h2 id="towerName">Tower 1: PLANET</h2>
+      <div id="towerProgress" class="progress" aria-label="Towers cleared so far"></div>
       <ol id="towerStack" class="stack" aria-label="Words pulled so far"></ol>
       <div id="wordRow" class="word-row" aria-label="Current word — click a letter to pull it"></div>
       <p id="message" class="message">Click a letter to pull it out. If what is left is still a word, you score!</p>
@@ -31,6 +33,9 @@
         <button id="newBtn" type="button">New Game</button>
       </div>
       <p class="keys">Mouse: click a letter tile &nbsp;·&nbsp; Keyboard: 1–7 pulls that letter &nbsp;·&nbsp; N = hint &nbsp;·&nbsp; R = restart</p>
+      <p class="streak-note">Good pulls in a row build your <b>STREAK</b>: each good pull pays
+        <b>+10 per letter left &times; your streak</b>. One wrong letter wipes the streak
+        <b>and</b> costs a life.</p>
     </div>
 
     <aside class="howto">
@@ -38,17 +43,18 @@
       <ol>
         <li>Each tower is one long word.</li>
         <li>Pull <b>ONE letter</b> out of it.</li>
-        <li>If what is left is still a <b>real word</b>, the tower drops a level and you score <b>+10 per letter left</b>.</li>
-        <li>If it is <b>not a word</b>, the tower wobbles — you lose a life.</li>
+        <li>If what is left is still a <b>real word</b>, the tower drops a level and you score <b>+10 per letter left &times; your streak</b>.</li>
+        <li>If it is <b>not a word</b>, the tower wobbles — you lose a life <b>and</b> your streak resets.</li>
         <li>Reach a <b>3-letter word</b> to clear the tower: <b>+50 bonus</b>, next tower!</li>
         <li>Lose all <b>3 lives</b> and the game is over.</li>
       </ol>
       <div class="example">
         <p class="ex-title">EXAMPLE CHAIN</p>
         <p class="ex-chain">COASTER &rarr; CASTER &rarr; CATER &rarr; CATE &rarr; CAT</p>
-        <p class="ex-note">Pull O, then S, then R, then E. Every step is still a word!</p>
+        <p class="ex-note">Pull O, then S, then R, then E. Every step is still a word — and the streak makes each step pay more than the last!</p>
       </div>
       <p class="twist">THE TWIST: you do not build words — you <b>demolish</b> them, one letter at a time, without breaking them.</p>
+      <p class="judge-note">JUDGE NOTE: the twist is the demolition — every pull shows its verdict, green for a word, red for a wobble.</p>
     </aside>
   </section>
 
@@ -57,6 +63,7 @@
       <h2 id="overTitle">GAME OVER</h2>
       <p id="overText" class="over-text"></p>
       <p class="over-score">Final score: <b id="overScore">0</b></p>
+      <p id="overStreak" class="over-streak"></p>
       <button id="againBtn" type="button">Play Again (R)</button>
     </div>
   </div>

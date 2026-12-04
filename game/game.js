@@ -1,12 +1,14 @@
-/* Word Jenga — rules, scoring and screens.
+/* Word Jenga — rules, scoring, streaks and screens.
    One job: run the game. The word list and towers live in words.js. */
 'use strict';
 
 const $ = (id) => document.getElementById(id);
 const scoreEl = $('score');
+const streakEl = $('streak');
 const livesEl = $('lives');
 const towerNumEl = $('towerNum');
 const towerNameEl = $('towerName');
+const progressEl = $('towerProgress');
 const stackEl = $('towerStack');
 const wordRowEl = $('wordRow');
 const messageEl = $('message');
@@ -22,18 +24,32 @@ const state = {
   pulled: [],      // words already pulled on this tower, top first
   score: 0,
   lives: START_LIVES,
+  streak: 0,       // consecutive good pulls; multiplies the next pull's points
+  bestStreak: 0,   // best streak of this game, shown on the end screen
   over: false,
   won: false
 };
 
 function hearts(n) { return '\u2764'.repeat(n) + '\u00B7'.repeat(START_LIVES - n); }
 
+function streakText() {
+  return state.streak > 0 ? '\u00D7' + state.streak : '\u00D71';
+}
+
 function render() {
   scoreEl.textContent = state.score;
+  streakEl.textContent = streakText();
   livesEl.textContent = hearts(Math.max(0, state.lives));
   towerNumEl.textContent = (Math.min(state.towerIndex + 1, TOWERS.length)) + ' / ' + TOWERS.length;
   const tower = TOWERS[state.towerIndex];
   towerNameEl.textContent = 'Tower ' + (state.towerIndex + 1) + ': ' + tower.start;
+  progressEl.innerHTML = '';
+  TOWERS.forEach((t, i) => {
+    const block = document.createElement('span');
+    block.className = 'tower-block' + (i < state.towerIndex ? ' cleared' : i === state.towerIndex ? ' current' : '');
+    block.textContent = String(i + 1);
+    progressEl.appendChild(block);
+  });
   stackEl.innerHTML = '';
   state.pulled.forEach((w) => {
     const li = document.createElement('li');
@@ -70,6 +86,8 @@ function startTower(index) {
 function newGame() {
   state.score = 0;
   state.lives = START_LIVES;
+  state.streak = 0;
+  state.bestStreak = 0;
   state.over = false;
   state.won = false;
   overlayEl.classList.add('hidden');
@@ -83,14 +101,16 @@ function pullLetter(index) {
   const pulled = word[index];
   const rest = word.slice(0, index) + word.slice(index + 1);
   if (WORDS.has(rest)) {
+    state.streak += 1;
+    if (state.streak > state.bestStreak) state.bestStreak = state.streak;
     state.pulled.unshift(word);
     state.word = rest;
-    const gained = POINTS_PER_LETTER * rest.length;
+    const gained = POINTS_PER_LETTER * rest.length * state.streak;
     state.score += gained;
-    say(rest + ' is a word! Pulled ' + pulled + ' — +' + gained + ' points.', 'good');
+    say(rest + ' is a word! Pulled ' + pulled + ' — +' + gained + ' points. Streak \u00D7' + state.streak + '!', 'good');
     if (rest.length <= 3) {
       state.score += CLEAR_BONUS;
-      say(rest + ' is a word! Tower cleared — +' + CLEAR_BONUS + ' bonus!', 'good');
+      say(rest + ' is a word! Tower cleared — +' + CLEAR_BONUS + ' bonus! Streak \u00D7' + state.streak + ' keeps going!', 'good');
       if (state.towerIndex + 1 >= TOWERS.length) {
         endGame(true);
       } else {
@@ -99,7 +119,8 @@ function pullLetter(index) {
     }
   } else {
     state.lives -= 1;
-    say(rest + ' is NOT a word — the tower wobbles! ' + state.lives + (state.lives === 1 ? ' life' : ' lives') + ' left.', 'bad');
+    state.streak = 0;
+    say(rest + ' is NOT a word — the tower wobbles! Streak lost. ' + state.lives + (state.lives === 1 ? ' life' : ' lives') + ' left.', 'bad');
     const tiles = wordRowEl.children;
     if (tiles[index]) tiles[index].classList.add('pulled');
     if (state.lives <= 0) endGame(false);
@@ -127,6 +148,7 @@ function endGame(won) {
     ? 'You pulled every tower down to a 3-letter word without breaking one. A true Word Jenga master!'
     : 'The tower toppled. You cleared ' + state.towerIndex + ' of ' + TOWERS.length + ' towers. Try again — the chains are waiting.';
   $('overScore').textContent = state.score;
+  $('overStreak').textContent = 'Best streak: \u00D7' + Math.max(1, state.bestStreak) + '  ·  Towers cleared: ' + (won ? TOWERS.length : state.towerIndex) + ' / ' + TOWERS.length;
   overlayEl.classList.remove('hidden');
 }
 
@@ -149,19 +171,39 @@ document.addEventListener('keydown', (event) => {
    cover and the other shots show different real moments of play. */
 function applyShot(shot) {
   if (shot === 'play') {
-    // Mid-game: tower 4 half pulled down, score on the board, good feedback.
-    state.score = 120;
-    state.lives = 2;
-    state.towerIndex = 3;
+    // Mid-game: tower 7 half pulled down, streak x2, good feedback, score on board.
+    // Score is exact: COASTER->CASTER +60 (x1), CASTER->CATER +100 (x2) = 160.
+    state.score = 160;
+    state.lives = 3;
+    state.streak = 2;
+    state.bestStreak = 2;
+    state.towerIndex = 6;
     state.word = 'CATER';
     state.pulled = ['COASTER', 'CASTER'];
     render();
-    say('CATER is a word! Pulled S — +50 points.', 'good');
+    say('CATER is a word! Pulled S — +100 points. Streak \u00D72!', 'good');
+  } else if (shot === 'wobble') {
+    // A bad pull: the player pulled A out of PLANET, PLNET is not a word.
+    state.score = 0;
+    state.lives = 2;
+    state.streak = 0;
+    state.bestStreak = 0;
+    state.towerIndex = 0;
+    state.word = 'PLANET';
+    state.pulled = [];
+    render();
+    say('PLNET is NOT a word — the tower wobbles! Streak lost. 2 lives left.', 'bad');
+    const tiles = wordRowEl.children;
+    if (tiles[2]) tiles[2].classList.add('pulled');
   } else if (shot === 'end') {
-    // End of a game: all towers cleared, win screen with the final score.
-    state.score = 480;
-    state.lives = 1;
-    state.towerIndex = 5;
+    // End of a game: all 10 towers cleared, win screen with the final score.
+    // Score is exact for a real playthrough: one bad pull after tower 1, then
+    // 26 good pulls in a row (best streak x26), 10 clear bonuses of +50.
+    state.score = 15090;
+    state.lives = 2;
+    state.streak = 26;
+    state.bestStreak = 26;
+    state.towerIndex = 9;
     state.word = 'TEA';
     state.pulled = ['STREAM', 'STEAM', 'TEAM'];
     render();

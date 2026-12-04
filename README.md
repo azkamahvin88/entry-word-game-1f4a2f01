@@ -6,9 +6,11 @@
 
 **Word Jenga** — a word game with a demolition twist: each tower is one long word.
 Pull ONE letter out of it. If what is left is still a real word, the tower drops a
-level and you score +10 per letter left. If it is not a word, the tower wobbles and
-you lose a life. Reach a 3-letter word to clear the tower (+50 bonus) and move to
-the next of 6 towers. Lose all 3 lives and the game is over. Example chain:
+level and you score +10 per letter left, multiplied by your streak — every good
+pull in a row raises the streak, so a greedy chain pays more and more. If it is
+not a word, the tower wobbles: you lose a life **and** your streak resets. Reach a
+3-letter word to clear the tower (+50 bonus) and move to the next of 10 towers.
+Lose all 3 lives and the game is over. Example chain:
 COASTER → CASTER → CATER → CATE → CAT. You do not build words — you demolish
 them, one letter at a time, without breaking them.
 
